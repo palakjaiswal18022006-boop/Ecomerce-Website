@@ -1,15 +1,25 @@
 let cart = [];
 
-function addToCart(name, price) {
+async function addToCart(name, price) {
+  let image = '';
+  if (event && event.target) {
+    const productDiv = event.target.closest('.product');
+    const imgTag = productDiv ? productDiv.querySelector('img') : null;
+    if (imgTag) image = imgTag.src;
+  }
 
-    cart.push({
-        name: name,
-        price: price
+  try {
+    const res = await fetch('http://localhost:5000/api/cart', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, price, image })
     });
-
-    document.getElementById("cart-count").innerText = cart.length;
-
-    alert(name + " added to cart!");
+    const data = await res.json();
+    alert(data.message);
+    if (typeof updateCartCount === 'function') updateCartCount();
+  } catch (err) {
+    alert('Backend server chalu nahi hai! Terminal me "node server.js" run karein.');
+  }
 }
 function searchCategory() {
 
@@ -174,14 +184,28 @@ function updateCartCount() {
 // Sign In
 
 function registerUser(event) {
+  event.preventDefault();
 
-    event.preventDefault();
+  const name = document.getElementById('name').value;
+  const email = document.getElementById('email').value;
+  const contact = document.getElementById('contact').value;
+  const address = document.getElementById('address').value;
+  const password = document.getElementById('password').value;
 
-    let name = document.getElementById("name").value;
-    let email = document.getElementById("email").value;
-    let contact = document.getElementById("contact").value;
-    let address = document.getElementById("address").value;
+  const newUser = { name, email, contact, address, password };
 
-    alert("Welcome " + name + "! Registration Successful.");
+  // 1. Pehle se saved users ki list nikaalein (agar nahi hai toh khaali list banayein)
+  let allUsers = JSON.parse(localStorage.getItem('registeredUsers')) || [];
 
+  // 2. Naye user ko list me add karein
+  allUsers.push(newUser);
+
+  // 3. Poori list ko 'registeredUsers' naam se save karein
+  localStorage.setItem('registeredUsers', JSON.stringify(allUsers));
+
+  // 4. Current logged-in user ko bhi update karein
+  localStorage.setItem('loggedInUser', email);
+
+  alert('Account registered & Sign In successful! Welcome ' + name);
+  window.location.href = 'index.html';
 }
