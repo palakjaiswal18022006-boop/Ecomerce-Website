@@ -52,5 +52,5 @@ app.delete('/api/cart/:name', (req, res) => {
 });
 
 app.listen(5000, () => {
-  console.log('Fashion Hub backend chal raha hai: http://localhost:5000');
+  console.log('Fashion Hub backend: http://localhost:5000');
 });
